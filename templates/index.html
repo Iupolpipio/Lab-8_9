@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор сложного процента</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #F2F3F5;
+            min-height: 100vh;
+            color: #1A1A1A;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #005BFF 0%, #0033CC 100%);
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 91, 255, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #1A1A1A;
+        }
+
+        /* Параметр: поле ввода + ползунок в одной строке */
+        .param-group {
+            margin-bottom: 28px;
+        }
+
+        .param-label {
+            font-size: 14px;
+            color: #667788;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .param-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .param-input-wrap {
+            flex: 0 0 140px;
+            position: relative;
+        }
+
+        .param-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #DDE2E8;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1A1A1A;
+            background: #F8F9FA;
+            text-align: right;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .param-input:focus {
+            outline: none;
+            border-color: #005BFF;
+            box-shadow: 0 0 0 3px rgba(0, 91, 255, 0.1);
+            background: white;
+        }
+
+        .param-slider-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-container {
+            position: relative;
+            padding: 10px 0;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #E8EBED;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #005BFF;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 91, 255, 0.3);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 8px rgba(0, 91, 255, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #005BFF;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 91, 255, 0.3);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 8px rgba(0, 91, 255, 0.4);
+        }
+
+        .slider-range {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #99AABB;
+        }
+
+        .param-unit {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: #99AABB;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        .param-input-wrap .param-input {
+            padding-right: 36px;
+        }
+
+        .param-input-wrap .param-input[readonly] {
+            background: #EEF0F2;
+            cursor: default;
+        }
+
+        /* Кастомный dropdown */
+        .custom-select {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select-trigger {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            border: 1px solid #DDE2E8;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1A1A1A;
+            background: #F8F9FA;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .custom-select-trigger::after {
+            content: '';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid #99AABB;
+            transition: transform 0.2s;
+        }
+
+        .custom-select.open .custom-select-trigger::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .custom-select-trigger:hover {
+            border-color: #BBC3CC;
+        }
+
+        .custom-select.open .custom-select-trigger {
+            border-color: #005BFF;
+            box-shadow: 0 0 0 3px rgba(0, 91, 255, 0.1);
+            background: white;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .custom-select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #005BFF;
+            border-top: none;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            display: none;
+            overflow: hidden;
+        }
+
+        .custom-select.open .custom-select-dropdown {
+            display: block;
+        }
+
+        .custom-option {
+            padding: 10px 16px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1A1A1A;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .custom-option:hover {
+            background: #F0F5FF;
+            color: #005BFF;
+        }
+
+        .custom-option.selected {
+            background: #005BFF;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #667788;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .error {
+            background: #FFF2F2;
+            border: 1px solid #FFCCCC;
+            color: #CC0000;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .result-card {
+            position: sticky;
+            top: 100px;
+        }
+
+        .result-main {
+            background: linear-gradient(135deg, #005BFF 0%, #0033CC 100%);
+            border-radius: 12px;
+            padding: 24px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .result-main-label {
+            font-size: 14px;
+            opacity: 0.85;
+            margin-bottom: 8px;
+        }
+
+        .result-main-value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .result-details {
+            display: grid;
+            gap: 12px;
+        }
+
+        .result-detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #F8F9FA;
+            border-radius: 8px;
+        }
+
+        .result-detail-label {
+            font-size: 14px;
+            color: #667788;
+        }
+
+        .result-detail-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1A1A1A;
+        }
+
+        .result-detail-value.positive {
+            color: #00A651;
+        }
+
+        .info-block {
+            background: #F0F5FF;
+            border-left: 3px solid #005BFF;
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 24px;
+        }
+
+        .info-block h3 {
+            color: #005BFF;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .info-block p {
+            color: #445566;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .formula {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+            margin: 12px 0;
+            color: #005BFF;
+            font-weight: 600;
+        }
+
+        .footer {
+            background: white;
+            padding: 20px 0;
+            margin-top: 40px;
+            border-top: 1px solid #E8EBED;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            text-align: center;
+            color: #99AABB;
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>Калькулятор сложного процента</h1>
+            <p>Рассчитайте доходность вложений с учётом капитализации</p>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="card">
+            <h2 class="card-title">Параметры вклада</h2>
+
+            <div id="errorContainer"></div>
+
+            <!-- Начальная сумма -->
+            <div class="param-group">
+                <div class="param-label">Начальная сумма</div>
+                <div class="param-row">
+                    <div class="param-input-wrap">
+                        <input type="text" class="param-input" id="principalInput" value="100 000">
+                        <span class="param-unit">₽</span>
+                    </div>
+                    <div class="param-slider-wrap">
+                        <div class="slider-container">
+                            <input type="range" id="principal" min="1000" max="10000000" step="1000" value="100000">
+                        </div>
+                        <div class="slider-range">
+                            <span>1 000</span>
+                            <span>10 000 000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Годовая ставка -->
+            <div class="param-group">
+                <div class="param-label">Годовая ставка</div>
+                <div class="param-row">
+                    <div class="param-input-wrap">
+                        <input type="text" class="param-input" id="rateInput" value="10">
+                        <span class="param-unit">%</span>
+                    </div>
+                    <div class="param-slider-wrap">
+                        <div class="slider-container">
+                            <input type="range" id="rate" min="1" max="100" step="0.5" value="10">
+                        </div>
+                        <div class="slider-range">
+                            <span>1</span>
+                            <span>100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Срок вклада -->
+            <div class="param-group">
+                <div class="param-label">Срок вклада</div>
+                <div class="param-row">
+                    <div class="param-input-wrap">
+                        <input type="text" class="param-input" id="timeInput" value="5">
+                        <span class="param-unit" id="timeUnit">лет</span>
+                    </div>
+                    <div class="param-slider-wrap">
+                        <div class="slider-container">
+                            <input type="range" id="time" min="1" max="100" step="1" value="5">
+                        </div>
+                        <div class="slider-range">
+                            <span>1</span>
+                            <span>100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Частота начисления -->
+            <div class="form-group">
+                <label>Частота начисления процентов</label>
+                <div class="custom-select" id="frequencySelect">
+                    <div class="custom-select-trigger">Ежемесячно</div>
+                    <div class="custom-select-dropdown">
+                        <div class="custom-option" data-value="1">Ежегодно</div>
+                        <div class="custom-option" data-value="12">Ежемесячно</div>
+                        <div class="custom-option" data-value="365">Ежедневно</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-block">
+                <h3>Формула расчёта</h3>
+                <div class="formula">A = P × (1 + r/n)^(n×t)</div>
+                <p>Где: <strong>P</strong> — начальная сумма, <strong>r</strong> — годовая ставка (в долях), <strong>n</strong> — частота начисления, <strong>t</strong> — срок в годах</p>
+            </div>
+        </div>
+
+        <!-- Результат -->
+        <div class="card result-card">
+            <h2 class="card-title">Результат</h2>
+
+            <div id="resultContainer" class="hidden">
+                <div class="result-main">
+                    <div class="result-main-label">Итоговая сумма</div>
+                    <div class="result-main-value" id="resultFinalAmount">—</div>
+                </div>
+
+                <div class="result-details">
+                    <div class="result-detail-item">
+                        <span class="result-detail-label">Начальная сумма</span>
+                        <span class="result-detail-value" id="resultPrincipal">—</span>
+                    </div>
+                    <div class="result-detail-item">
+                        <span class="result-detail-label">Годовая ставка</span>
+                        <span class="result-detail-value" id="resultRate">—</span>
+                    </div>
+                    <div class="result-detail-item">
+                        <span class="result-detail-label">Срок вклада</span>
+                        <span class="result-detail-value" id="resultTime">—</span>
+                    </div>
+                    <div class="result-detail-item">
+                        <span class="result-detail-label">Частота начисления</span>
+                        <span class="result-detail-value" id="resultFrequency">—</span>
+                    </div>
+                    <div class="result-detail-item">
+                        <span class="result-detail-label">Начисленные проценты</span>
+                        <span class="result-detail-value positive" id="resultInterest">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            Калькулятор сложного процента • Учебный проект на Flask
+        </div>
+    </div>
+
+    <script>
+        function formatWithSpaces(num) {
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        function formatWithDots(num) {
+            let rounded = Math.round(num * 100) / 100;
+            let parts = rounded.toString().split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return parts.join(',');
+        }
+
+        function getYearLabel(years) {
+            const t = parseInt(years);
+            if (t % 10 === 1 && t % 100 !== 11) return 'год';
+            if (t % 10 >= 2 && t % 10 <= 4 && (t % 100 < 10 || t % 100 >= 20)) return 'года';
+            return 'лет';
+        }
+
+        // Метки для частоты
+        const frequencyLabels = {
+            '1': 'Ежегодно',
+            '12': 'Ежемесячно',
+            '365': 'Ежедневно'
+        };
+
+        function getFrequencyLabel(freq) {
+            return frequencyLabels[String(freq)] || '';
+        }
+
+        const principalSlider = document.getElementById('principal');
+        const rateSlider = document.getElementById('rate');
+        const timeSlider = document.getElementById('time');
+        const principalInput = document.getElementById('principalInput');
+        const rateInput = document.getElementById('rateInput');
+        const timeInput = document.getElementById('timeInput');
+
+        // Кастомный dropdown
+        let selectedFrequency = 12;
+        const freqSelect = document.getElementById('frequencySelect');
+        const freqTrigger = freqSelect.querySelector('.custom-select-trigger');
+        const freqOptions = freqSelect.querySelectorAll('.custom-option');
+
+        freqTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            freqSelect.classList.toggle('open');
+        });
+
+        freqOptions.forEach(function(option) {
+            option.addEventListener('click', function() {
+                selectedFrequency = parseInt(this.dataset.value);
+                freqTrigger.textContent = this.textContent;
+                freqOptions.forEach(function(o) { o.classList.remove('selected'); });
+                this.classList.add('selected');
+                freqSelect.classList.remove('open');
+                calculate();
+            });
+        });
+
+        document.addEventListener('click', function() {
+            freqSelect.classList.remove('open');
+        });
+
+        // Синхронизация: ползунок → поле ввода
+        principalSlider.addEventListener('input', function() {
+            principalInput.value = formatWithSpaces(this.value);
+            calculate();
+        });
+
+        rateSlider.addEventListener('input', function() {
+            rateInput.value = this.value;
+            calculate();
+        });
+
+        timeSlider.addEventListener('input', function() {
+            timeInput.value = this.value;
+            updateTimeUnit();
+            calculate();
+        });
+
+        // Синхронизация: поле ввода → ползунок (с ограничением по лимитам)
+        principalInput.addEventListener('blur', function() {
+            let raw = this.value.replace(/\s/g, '').replace(/\./g, '');
+            let num = parseInt(raw);
+            if (!isNaN(num)) {
+                if (num > 10000000) num = 10000000;
+                if (num < 1000) num = 1000;
+                principalSlider.value = num;
+                this.value = formatWithSpaces(num);
+            } else {
+                this.value = formatWithSpaces(principalSlider.value);
+            }
+            calculate();
+        });
+
+        rateInput.addEventListener('blur', function() {
+            let num = parseFloat(this.value.replace(',', '.'));
+            if (!isNaN(num)) {
+                if (num > 100) num = 100;
+                if (num < 1) num = 1;
+                rateSlider.value = num;
+                this.value = num;
+            } else {
+                this.value = rateSlider.value;
+            }
+            calculate();
+        });
+
+        timeInput.addEventListener('blur', function() {
+            let num = parseInt(this.value);
+            if (!isNaN(num)) {
+                if (num > 100) num = 100;
+                if (num < 1) num = 1;
+                timeSlider.value = num;
+                this.value = num;
+                updateTimeUnit();
+            } else {
+                this.value = timeSlider.value;
+                updateTimeUnit();
+            }
+            calculate();
+        });
+
+        // Enter для подтверждения
+        [principalInput, rateInput, timeInput].forEach(function(input) {
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') this.blur();
+            });
+        });
+
+        function updateTimeUnit() {
+            const t = parseInt(timeSlider.value);
+            document.getElementById('timeUnit').textContent = getYearLabel(t);
+        }
+
+        // Только цифры при вводе
+        [principalInput, rateInput, timeInput].forEach(function(input) {
+            input.addEventListener('keypress', function(e) {
+                if (!/[\d.,]/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'].includes(e.key)) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // Расчёт
+        function calculate() {
+            const principal = parseFloat(principalSlider.value);
+            const rate = parseFloat(rateSlider.value);
+            const time = parseFloat(timeSlider.value);
+            const frequency = selectedFrequency;
+
+            const r = rate / 100;
+            const n = frequency;
+            const t = time;
+
+            const amount = principal * Math.pow((1 + r / n), n * t);
+
+            if (!isFinite(amount)) return;
+
+            const interest = amount - principal;
+
+            document.getElementById('resultFinalAmount').textContent = formatWithDots(amount) + ' ₽';
+            document.getElementById('resultPrincipal').textContent = formatWithDots(principal) + ' ₽';
+            document.getElementById('resultRate').textContent = rate + '%';
+            document.getElementById('resultTime').textContent = time + ' ' + getYearLabel(time);
+            document.getElementById('resultFrequency').textContent = getFrequencyLabel(frequency);
+            document.getElementById('resultInterest').textContent = '+ ' + formatWithDots(interest) + ' ₽';
+
+            document.getElementById('resultContainer').classList.remove('hidden');
+        }
+
+        // Инициализация
+        principalInput.value = formatWithSpaces(100000);
+        calculate();
+    </script>
+</body>
+</html>

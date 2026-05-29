@@ -1,0 +1,33 @@
+Цель работы: изучить принципы работы unit тестов.
+
+Теоретическая часть:
+
+Модуль unittest предоставляет богатый набор инструментов для написания и
+запуска тестов. Однако достаточно лишь некоторых из них, чтобы
+удовлетворить потребности большинства пользователей.
+
+import unittest
+
+class TestStringMethods(unittest.TestCase):
+
+  def test_upper(self):
+      self.assertEqual('foo'.upper(), 'FOO')
+
+  def test_isupper(self):
+      self.assertTrue('FOO'.isupper())
+      self.assertFalse('Foo'.isupper())
+
+  def test_split(self):
+      s = 'hello world'
+      self.assertEqual(s.split(), ['hello', 'world'])
+      # Проверим, что s.split не работает, если разделитель - не строка
+      with self.assertRaises(TypeError):
+          s.split(2)
+
+if __name__ == '__main__':
+    unittest.main()
+
+Полезные ссылки
+https://habr.com/ru/company/otus/blog/481806/
+
+Написать unit тесты для своих вариантов из лабораторной работы №5,6,7 (Lab 5_6_7)
